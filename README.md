@@ -1,65 +1,64 @@
-# Analyse de sentiments de tweets
+# Tweet Sentiment Analysis
 
-Classification de tweets en anglais selon leur sentiment (**négatif**, **neutre**, **positif**) avec Python et scikit-learn.
-Projet réalisé dans le cadre du Master 2 IDEAL (Université de Lorraine), cours *Algorithmes d'analyse de données*.
+Classifying English tweets by sentiment (**negative**, **neutral**, **positive**) with Python and scikit-learn.
+Project carried out as part of the IDEAL Master's degree (M2, Université de Lorraine, France), course *Data Analysis Algorithms*.
 
-## Résultat principal
+## Key result
 
-Le meilleur modèle, une **régression logistique sur TF-IDF avec bigrammes**, classe correctement **58,7 %** des tweets de test, contre **48,3 %** pour un modèle de référence qui répond toujours « neutre ».
+The best model, **logistic regression on TF-IDF with bigrams**, correctly classifies **58.7%** of test tweets, compared with **48.3%** for a baseline that always predicts "neutral".
 
-| Modèle | Accuracy | F1 macro | Recall négatif |
+| Model | Accuracy | Macro F1 | Negative recall |
 | --- | --- | --- | --- |
-| Référence (toujours neutre) | 0,483 | 0,217 | 0,000 |
-| Naive Bayes | 0,554 | 0,511 | 0,260 |
-| Régression logistique | 0,568 | 0,566 | 0,685 |
-| SVM linéaire | 0,571 | 0,563 | 0,578 |
-| MLP (réseau de neurones) | 0,577 | 0,560 | 0,449 |
-| **Régression logistique + bigrammes** | **0,587** | **0,584** | **0,687** |
+| Baseline (always neutral) | 0.483 | 0.217 | 0.000 |
+| Naive Bayes | 0.554 | 0.511 | 0.260 |
+| Logistic regression | 0.568 | 0.566 | 0.685 |
+| Linear SVM | 0.571 | 0.563 | 0.578 |
+| MLP (neural network) | 0.577 | 0.560 | 0.449 |
+| **Logistic regression + bigrams** | **0.587** | **0.584** | **0.687** |
 
-## Données
+## Data
 
-- **Train** : 50 306 tweets (49 443 après suppression des doublons)
-- **Test** : 12 284 tweets
-- Colonnes : identifiant, polarité (-1, 0, +1), texte brut
+- **Train**: 50,306 tweets (49,443 after removing duplicates)
+- **Test**: 12,284 tweets
+- Columns: tweet ID, polarity (-1, 0, +1), raw text
 
-Les fichiers de données ne sont pas inclus dans ce dépôt. Pour exécuter le notebook, placez `train_tweets.txt` et `test_tweets.txt` dans le même dossier que celui-ci.
+The data files are not included in this repository. To run the notebook, place `train_tweets.txt` and `test_tweets.txt` in the same folder as the notebook.
 
-## Démarche
+## Approach
 
-1. **Analyse descriptive** : répartition des classes, longueur des tweets, mots et hashtags fréquents.
-2. **Préparation des données** :
-   - lecture correcte du fichier (guillemets non fermés qui fusionnaient des lignes) ;
-   - suppression de 779 doublons, dont 84 tweets annotés avec deux polarités contradictoires ;
-   - nettoyage du texte (liens, mentions, caractères codés, mots vides) en **conservant les négations** (*not*, *no*, *never*), qui inversent le sentiment.
-3. **Modélisation** : représentation TF-IDF, puis comparaison de quatre modèles, avec rééquilibrage des classes (`class_weight="balanced"`) et ajout des bigrammes (*not good*).
-4. **Métadonnées** : étude des émoticônes et des emojis, et règle simple pour aider le modèle.
+1. **Exploratory analysis**: class distribution, tweet length, most frequent words and hashtags.
+2. **Data preparation**:
+   - reading the file correctly (unclosed quotation marks were merging lines together);
+   - removing 779 duplicates, including 84 tweets labelled with two contradictory polarities;
+   - cleaning the text (links, mentions, encoded characters, stop words) while **keeping negations** (*not*, *no*, *never*), since they reverse the sentiment.
+3. **Modelling**: TF-IDF representation, then a comparison of four models, with class rebalancing (`class_weight="balanced"`) and bigrams (*not good*).
+4. **Metadata**: study of text emoticons and emojis, and a simple emoji rule to help the model.
 
-## Ce que j'ai appris de ce projet
+## What I learned
 
-- **Les classes sont déséquilibrées**, et la répartition change entre train et test (16 % puis 32 % de tweets négatifs). Sans rééquilibrage, Naive Bayes ne retrouve qu'un tweet négatif sur quatre.
-- **Le nettoyage peut cacher des pièges.** Par exemple, l'émoticône `:/` se trouve dans chaque lien `http://` : sans retirer les liens, on compte 14 122 tweets « tristes » au lieu de 341.
-- **Le train ne contient aucun emoji, le test en contient 539.** Les deux fichiers n'ont pas été préparés de la même façon, et le modèle ne peut donc pas apprendre le sens des emojis. Certains sont d'ailleurs ambigus : 😭 apparaît autant dans des tweets négatifs que positifs.
-- **La difficulté principale est de distinguer un tweet négatif d'un tweet neutre**, car le sentiment y est souvent faible ou ironique.
+- **The classes are imbalanced, and the distribution shifts between train and test** (16% then 32% negative tweets). Without rebalancing, Naive Bayes finds only one negative tweet in four.
+- **Cleaning can hide traps.** For example, the `:/` emoticon appears in every `http://` link: without removing links first, you count 14,122 "sad" tweets instead of 341.
+- **The training set contains no emojis, while the test set has 539 tweets with emojis.** The two files were not prepared the same way, so the model cannot learn what emojis mean. Some emojis are ambiguous anyway: 😭 appears as often in negative tweets as in positive ones.
+- **The hardest part is telling negative tweets from neutral ones**, because the sentiment is often weak or ironic.
 
-## Pistes d'amélioration
+## Possible improvements
 
-- Pondération Delta TF-IDF et plongements word2vec
-- Réseaux CNN + LSTM, qui tiennent compte de l'ordre des mots
-- Un jeu d'entraînement qui conserve les emojis
+- Delta TF-IDF weighting and word2vec embeddings
+- CNN + LSTM networks, which take word order into account
+- A training set that keeps emojis
 
-## Contenu du dépôt
+## Repository contents
 
-| Fichier | Description |
+| File | Description |
 | --- | --- |
-| `Projet_sentiment_ameliore.ipynb` | Notebook complet : code, graphiques et analyses |
-| `Rapport_analyse_sentiments.pdf` | Rapport du projet |
+| `Projet_sentiment_ameliore.ipynb` | Full notebook: code, charts and analysis (in French) |
+| `Rapport_analyse_sentiments.pdf` | Project report (in French) |
 
-## Exécution
+## How to run
 
 ```bash
 pip install pandas scikit-learn matplotlib jupyter
 jupyter notebook Projet_sentiment_ameliore.ipynb
 ```
 
-Puis *Run All*. L'exécution complète prend environ une minute.
-
+Then *Run All*. A full run takes about one minute.
